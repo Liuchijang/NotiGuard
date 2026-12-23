@@ -1,5 +1,6 @@
 package com.local.notiguard.data
 
+import com.local.notiguard.R
 import com.local.notiguard.Txt
 import com.local.notiguard.tr
 
@@ -20,8 +21,8 @@ object TweakCatalog {
     val system: List<Tweak> = listOf(
         Tweak(
             id = "kill_freezer",
-            title = Txt("Tắt App Freezer", "Disable App Freezer"),
-            desc = Txt("Không đóng băng app nền — nguyên nhân chính khiến thông báo về chậm.", "Stop freezing background apps, the main cause of late notifications."),
+            title = Txt(R.string.text_disable_app_freezer),
+            desc = Txt(R.string.text_stop_freezing_background_apps_the_main_cause_of_late_notification),
             battery = BatteryImpact.HIGH,
             // Only the global setting: ActivityManager observes it live and it overrides the
             // device_config default (verified on HyperOS 3 / Android 16: "use_freezer=false" in
@@ -37,8 +38,8 @@ object TweakCatalog {
         ),
         Tweak(
             id = "kill_adaptive_battery",
-            title = Txt("Tắt pin thích ứng & App Standby", "Disable Adaptive Battery & App Standby"),
-            desc = Txt("Hệ thống không tự đẩy app ít dùng vào ngủ/standby.", "The system stops putting rarely used apps to sleep/standby."),
+            title = Txt(R.string.text_disable_adaptive_battery_app_standby),
+            desc = Txt(R.string.text_the_system_stops_putting_rarely_used_apps_to_sleep_standby),
             battery = BatteryImpact.MEDIUM,
             steps = listOf(
                 Step(
@@ -57,8 +58,8 @@ object TweakCatalog {
         ),
         Tweak(
             id = "disable_doze",
-            title = Txt("Tắt Doze", "Disable Doze"),
-            desc = Txt("Máy không vào nghỉ sâu khi tắt màn hình. Tự bật lại sau khi khởi động lại máy.", "No deep idle while the screen is off. Turns back on after a reboot."),
+            title = Txt(R.string.text_disable_doze),
+            desc = Txt(R.string.text_no_deep_idle_while_the_screen_is_off_turns_back_on_after_a_reboot),
             battery = BatteryImpact.HIGH,
             steps = listOf(
                 Step(
@@ -70,8 +71,8 @@ object TweakCatalog {
         ),
         Tweak(
             id = "gms_wakelock",
-            title = Txt("Giữ thức GMS & Điện thoại", "Keep GMS & Phone awake"),
-            desc = Txt("Cho Google Play services và app Điện thoại giữ wakelock để nhận push/cuộc gọi đúng lúc.", "Let Google Play services and Phone hold wakelocks for on-time push and calls."),
+            title = Txt(R.string.text_keep_gms_phone_awake),
+            desc = Txt(R.string.text_let_google_play_services_and_phone_hold_wakelocks_for_on_time_pus),
             battery = BatteryImpact.LOW,
             steps = listOf(
                 Step(
@@ -90,8 +91,8 @@ object TweakCatalog {
         ),
         Tweak(
             id = "lockscreen_notifications",
-            title = Txt("Thông báo trên màn khóa", "Lock screen notifications"),
-            desc = Txt("Hiện thông báo và nội dung riêng tư trên màn hình khóa.", "Show notifications and private content on the lock screen."),
+            title = Txt(R.string.text_lock_screen_notifications),
+            desc = Txt(R.string.text_show_notifications_and_private_content_on_the_lock_screen),
             battery = BatteryImpact.NONE,
             steps = listOf(
                 Step(
@@ -108,8 +109,8 @@ object TweakCatalog {
         ),
         Tweak(
             id = "mobile_data_always_on",
-            title = Txt("Tắt data di động luôn bật", "Disable mobile data always on"),
-            desc = Txt("Không giữ mạng di động song song khi đang dùng Wi-Fi.", "Do not keep mobile data up while on Wi-Fi."),
+            title = Txt(R.string.text_disable_mobile_data_always_on),
+            desc = Txt(R.string.text_do_not_keep_mobile_data_up_while_on_wi_fi),
             battery = BatteryImpact.SAVES,
             steps = listOf(
                 Step(
@@ -168,7 +169,7 @@ object TweakCatalog {
     val appChecks: List<AppCheck> = listOf(
         AppCheck(
             id = "notif",
-            title = Txt("Quyền thông báo", "Notification permission"),
+            title = Txt(R.string.text_notification_permission),
             probe = listOf(
                 "p=1",
                 "if [ \"\$(getprop ro.build.version.sdk)\" -ge 33 ]; then",
@@ -182,25 +183,25 @@ object TweakCatalog {
         ),
         AppCheck(
             id = "autostart",
-            title = Txt("Tự khởi chạy (Autostart)", "Autostart"),
+            title = Txt(R.string.text_autostart),
             probe = miuiOpProbe(10008),
             fix = "cmd appops set %s 10008 allow",
         ),
         AppCheck(
             id = "background",
-            title = Txt("Chạy nền", "Background run"),
+            title = Txt(R.string.text_background_run),
             probe = opNotBlockedProbe("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"),
             fix = "cmd appops set %s RUN_IN_BACKGROUND allow; cmd appops set %s RUN_ANY_IN_BACKGROUND allow",
         ),
         AppCheck(
             id = "battery",
-            title = Txt("Bỏ tối ưu pin (Doze whitelist)", "No battery optimization (Doze whitelist)"),
+            title = Txt(R.string.text_no_battery_optimization_doze_whitelist),
             probe = "dumpsys deviceidle whitelist | grep -q ',%s,' && echo OK || echo 'NO optimized'",
             fix = "dumpsys deviceidle whitelist +%s",
         ),
         AppCheck(
             id = "bucket",
-            title = Txt("Standby bucket", "Standby bucket"),
+            title = Txt(R.string.text_standby_bucket),
             probe = listOf(
                 "b=\$(am get-standby-bucket %s 2>/dev/null | tr -d '\\r\\n ')",
                 "case \"\$b\" in",
@@ -214,13 +215,13 @@ object TweakCatalog {
         ),
         AppCheck(
             id = "wakelock",
-            title = Txt("Giữ wakelock", "Wakelock"),
+            title = Txt(R.string.text_wakelock),
             probe = opNotBlockedProbe("WAKE_LOCK"),
             fix = "cmd appops set %s WAKE_LOCK allow",
         ),
         AppCheck(
             id = "bgdata",
-            title = Txt("Dữ liệu nền", "Background data"),
+            title = Txt(R.string.text_background_data),
             probe = listOf(
                 UID_OF,
                 "if [ -z \"\$uid\" ]; then echo NA",
@@ -236,7 +237,7 @@ object TweakCatalog {
         ),
         AppCheck(
             id = "alive",
-            title = Txt("Không bị dừng / tắt", "Not stopped / disabled"),
+            title = Txt(R.string.text_not_stopped_disabled),
             probe = listOf(
                 "l=\$(dumpsys package %s | grep -m 1 'User 0:')",
                 "if pm list packages -d %s 2>/dev/null | grep -qx 'package:%s'; then echo 'NO disabled'",
@@ -250,14 +251,14 @@ object TweakCatalog {
         ),
         AppCheck(
             id = "popup",
-            title = Txt("Mở cửa sổ khi chạy nền (MIUI)", "Open windows from background (MIUI)"),
+            title = Txt(R.string.text_open_windows_from_background_miui),
             probe = miuiOpProbe(10021),
             fix = "cmd appops set %s 10021 allow",
             optional = true,
         ),
         AppCheck(
             id = "lockscreen",
-            title = Txt("Hiện trên màn khóa (MIUI)", "Show on lock screen (MIUI)"),
+            title = Txt(R.string.text_show_on_lock_screen_miui),
             probe = miuiOpProbe(10020),
             fix = "cmd appops set %s 10020 allow",
             optional = true,
@@ -299,18 +300,18 @@ object TweakCatalog {
 
     /** Probe detail keys → display text. Unlisted details (bucket names…) are shown as is. */
     private val DETAILS = mapOf(
-        "unsupported" to Txt("ROM không hỗ trợ", "not supported by ROM"),
-        "unreadable" to Txt("không đọc được", "unreadable"),
-        "needs_shizuku" to Txt("cần Shizuku để đọc", "needs Shizuku to read"),
-        "default_off" to Txt("mặc định (tắt)", "default (off)"),
-        "blocked" to Txt("bị chặn", "blocked"),
-        "notif_off" to Txt("thông báo đang bị tắt", "notifications are off"),
-        "optimized" to Txt("đang bị tối ưu pin", "battery optimized"),
-        "bgdata_blocked" to Txt("bị chặn data nền", "background data blocked"),
-        "data_saver" to Txt("Tiết kiệm dữ liệu đang chặn", "blocked by Data Saver"),
-        "disabled" to Txt("app đang bị tắt", "app is disabled"),
-        "suspended" to Txt("bị đình chỉ", "suspended"),
-        "stopped" to Txt("đang bị force-stop — mở app 1 lần", "force-stopped, open the app once"),
+        "unsupported" to Txt(R.string.text_not_supported_by_rom),
+        "unreadable" to Txt(R.string.text_unreadable),
+        "needs_shizuku" to Txt(R.string.text_needs_shizuku_to_read),
+        "default_off" to Txt(R.string.text_default_off),
+        "blocked" to Txt(R.string.text_blocked),
+        "notif_off" to Txt(R.string.text_notifications_are_off),
+        "optimized" to Txt(R.string.text_battery_optimized),
+        "bgdata_blocked" to Txt(R.string.text_background_data_blocked),
+        "data_saver" to Txt(R.string.text_blocked_by_data_saver),
+        "disabled" to Txt(R.string.text_app_is_disabled),
+        "suspended" to Txt(R.string.text_suspended),
+        "stopped" to Txt(R.string.text_force_stopped_open_the_app_once),
     )
 
     /**
@@ -318,44 +319,44 @@ object TweakCatalog {
      * app's catalog (same order/pairing as the original).
      */
     val bloatware: List<Bloat> = listOf(
-        Bloat("com.miui.yellowpage", Txt("Trang vàng Xiaomi", "Xiaomi Yellow Pages")),
-        Bloat("com.miui.systemAdSolution", Txt("Quảng cáo MIUI", "MIUI ads")),
-        Bloat("com.miui.analytics", Txt("Thu thập dữ liệu", "Analytics")),
-        Bloat("com.miui.bugreport", Txt("Báo cáo lỗi", "Bug report")),
-        Bloat("com.miui.miservice", Txt("Services + Feedback", "Services + Feedback")),
-        Bloat("com.miui.smsextra", Txt("SMS Extra", "SMS Extra")),
-        Bloat("com.miui.userguide", Txt("Hướng dẫn TQ", "User guide (CN)")),
-        Bloat("com.miui.translation.youdao", Txt("Dịch thuật Youdao", "Youdao translation")),
-        Bloat("com.miui.translation.kingsoft", Txt("Dịch thuật Kingsoft", "Kingsoft translation")),
-        Bloat("com.miui.translation.xmcloud", Txt("Dịch thuật Xiaomi Cloud", "Xiaomi Cloud translation")),
-        Bloat("com.miui.translationservice", Txt("Service dịch thuật", "Translation service")),
-        Bloat("com.miui.voicetrigger", Txt("Wake word Mi AI", "Mi AI wake word")),
-        Bloat("com.iflytek.inputmethod.miui", Txt("Bàn phím iFlytek", "iFlytek keyboard")),
-        Bloat("com.xiaomi.aiasst.service", Txt("Mi AI service nền", "Mi AI background service")),
-        Bloat("com.xiaomi.mibrain.speech", Txt("Nhận dạng giọng nói TQ", "Speech recognition (CN)")),
-        Bloat("com.sohu.inputmethod.sogou.xiaomi", Txt("Bàn phím Sogou", "Sogou keyboard")),
-        Bloat("com.miui.nextpay", Txt("Thanh toán Xiaomi", "Xiaomi payments")),
-        Bloat("com.android.browser", Txt("Mi Browser", "Mi Browser")),
-        Bloat("com.miui.tsmclient", Txt("TSM NFC TQ", "NFC TSM (CN)")),
-        Bloat("com.miui.vsimcore", Txt("Virtual SIM TQ", "Virtual SIM (CN)")),
-        Bloat("com.xiaomi.gamecenter.sdk.service", Txt("Game Center SDK", "Game Center SDK")),
-        Bloat("com.xiaomi.payment", Txt("Mi Pay", "Mi Pay")),
-        Bloat("com.xiaomi.simactivate.service", Txt("Kích hoạt SIM TQ", "SIM activation (CN)")),
-        Bloat("com.xiaomi.miplay_client", Txt("Mi Play TQ", "Mi Play (CN)")),
-        Bloat("com.mipay.wallet", Txt("Mi Wallet", "Mi Wallet")),
-        Bloat("com.miui.newhome", Txt("Feed tin tức TQ", "News feed (CN)")),
-        Bloat("com.miui.scanner", Txt("AI Scanner Xiaomi", "Xiaomi AI Scanner")),
-        Bloat("com.baidu.input_mi", Txt("Bàn phím Baidu", "Baidu keyboard")),
-        Bloat("com.xiaomi.translator", Txt("Dịch thuật Xiaomi", "Xiaomi Translator")),
-        Bloat("com.xiaomi.youpin", Txt("Youpin (Thương mại điện tử)", "Youpin (shopping)")),
-        Bloat("com.xiaomi.smarthome", Txt("Mi Home (Nhà thông minh)", "Mi Home (smart home)")),
-        Bloat("com.xiaomi.vipaccount", Txt("Mi Community", "Mi Community")),
-        Bloat("com.xiaomi.jr", Txt("Mi Finance (Tiền Xing)", "Mi Finance")),
-        Bloat("com.miui.compass", Txt("La bàn", "Compass")),
-        Bloat("com.miui.virtualsim", Txt("Mi Roaming", "Mi Roaming")),
-        Bloat("com.android.email", Txt("Mail (ứng dụng email MIUI)", "Mail (MIUI email)")),
-        Bloat("com.duokan.reader", Txt("Reader (Đọc sách)", "Reader (books)")),
-        Bloat("com.unionpay.tsmservice.mi", Txt("UnionPay TSM (MIUI)", "UnionPay TSM (MIUI)")),
+        Bloat("com.miui.yellowpage", Txt(R.string.text_xiaomi_yellow_pages)),
+        Bloat("com.miui.systemAdSolution", Txt(R.string.text_miui_ads)),
+        Bloat("com.miui.analytics", Txt(R.string.text_analytics)),
+        Bloat("com.miui.bugreport", Txt(R.string.text_bug_report)),
+        Bloat("com.miui.miservice", Txt(R.string.text_services_feedback)),
+        Bloat("com.miui.smsextra", Txt(R.string.text_sms_extra)),
+        Bloat("com.miui.userguide", Txt(R.string.text_user_guide_cn)),
+        Bloat("com.miui.translation.youdao", Txt(R.string.text_youdao_translation)),
+        Bloat("com.miui.translation.kingsoft", Txt(R.string.text_kingsoft_translation)),
+        Bloat("com.miui.translation.xmcloud", Txt(R.string.text_xiaomi_cloud_translation)),
+        Bloat("com.miui.translationservice", Txt(R.string.text_translation_service)),
+        Bloat("com.miui.voicetrigger", Txt(R.string.text_mi_ai_wake_word)),
+        Bloat("com.iflytek.inputmethod.miui", Txt(R.string.text_iflytek_keyboard)),
+        Bloat("com.xiaomi.aiasst.service", Txt(R.string.text_mi_ai_background_service)),
+        Bloat("com.xiaomi.mibrain.speech", Txt(R.string.text_speech_recognition_cn)),
+        Bloat("com.sohu.inputmethod.sogou.xiaomi", Txt(R.string.text_sogou_keyboard)),
+        Bloat("com.miui.nextpay", Txt(R.string.text_xiaomi_payments)),
+        Bloat("com.android.browser", Txt(R.string.text_mi_browser)),
+        Bloat("com.miui.tsmclient", Txt(R.string.text_nfc_tsm_cn)),
+        Bloat("com.miui.vsimcore", Txt(R.string.text_virtual_sim_cn)),
+        Bloat("com.xiaomi.gamecenter.sdk.service", Txt(R.string.text_game_center_sdk)),
+        Bloat("com.xiaomi.payment", Txt(R.string.text_mi_pay)),
+        Bloat("com.xiaomi.simactivate.service", Txt(R.string.text_sim_activation_cn)),
+        Bloat("com.xiaomi.miplay_client", Txt(R.string.text_mi_play_cn)),
+        Bloat("com.mipay.wallet", Txt(R.string.text_mi_wallet)),
+        Bloat("com.miui.newhome", Txt(R.string.text_news_feed_cn)),
+        Bloat("com.miui.scanner", Txt(R.string.text_xiaomi_ai_scanner)),
+        Bloat("com.baidu.input_mi", Txt(R.string.text_baidu_keyboard)),
+        Bloat("com.xiaomi.translator", Txt(R.string.text_xiaomi_translator)),
+        Bloat("com.xiaomi.youpin", Txt(R.string.text_youpin_shopping)),
+        Bloat("com.xiaomi.smarthome", Txt(R.string.text_mi_home_smart_home)),
+        Bloat("com.xiaomi.vipaccount", Txt(R.string.text_mi_community)),
+        Bloat("com.xiaomi.jr", Txt(R.string.text_mi_finance)),
+        Bloat("com.miui.compass", Txt(R.string.text_compass)),
+        Bloat("com.miui.virtualsim", Txt(R.string.text_mi_roaming)),
+        Bloat("com.android.email", Txt(R.string.text_mail_miui_email)),
+        Bloat("com.duokan.reader", Txt(R.string.text_reader_books)),
+        Bloat("com.unionpay.tsmservice.mi", Txt(R.string.text_unionpay_tsm_miui)),
     )
 
     // Safe uninstall: gỡ cho user 0; nếu MIUI chặn thì disable; nếu không disable được thì
@@ -365,17 +366,17 @@ object TweakCatalog {
         "if pm list packages %1\$s 2>/dev/null | grep -qx \"package:%1\$s\"; then",
         "  pm disable-user --user 0 %1\$s >/dev/null 2>&1",
         "  if pm list packages -d %1\$s 2>/dev/null | grep -qx \"package:%1\$s\"; then",
-        "    echo '~ ${tr("MIUI chan go -> da disable thay the", "MIUI blocked uninstall -> disabled instead")}'",
+        "    echo '~ ${tr(R.string.text_miui_blocked_uninstall_disabled_instead)}'",
         "  else",
         "    pm suspend --user 0 %1\$s >/dev/null 2>&1",
         "    cmd appops set %1\$s RUN_IN_BACKGROUND ignore >/dev/null 2>&1",
         "    cmd appops set %1\$s WAKE_LOCK ignore >/dev/null 2>&1",
         "    am set-standby-bucket %1\$s restricted >/dev/null 2>&1",
         "    am force-stop %1\$s >/dev/null 2>&1",
-        "    echo '~ ${tr("Ca disable lan suspend that bai -> da appops+restrict", "Disable and suspend failed -> appops+restricted")}'",
+        "    echo '~ ${tr(R.string.text_disable_and_suspend_failed_appops_restricted)}'",
         "  fi",
         "else",
-        "  echo '${tr("Da go", "Removed")}'",
+        "  echo '${tr(R.string.text_removed)}'",
         "fi",
     ).joinToString("\n")
 
@@ -387,7 +388,7 @@ object TweakCatalog {
         "cmd appops set %1\$s RUN_IN_BACKGROUND default >/dev/null 2>&1",
         "cmd appops set %1\$s WAKE_LOCK default >/dev/null 2>&1",
         "am set-standby-bucket %1\$s active >/dev/null 2>&1",
-        "if pm list packages %1\$s 2>/dev/null | grep -qx \"package:%1\$s\"; then echo '${tr("Da khoi phuc", "Restored")}'; else echo '${tr("Khong khoi phuc duoc", "Restore failed")}'; fi",
+        "if pm list packages %1\$s 2>/dev/null | grep -qx \"package:%1\$s\"; then echo '${tr(R.string.text_restored)}'; else echo '${tr(R.string.text_restore_failed)}'; fi",
     ).joinToString("\n")
 
     /** One shell script that safely removes [pkg] for the current user. */

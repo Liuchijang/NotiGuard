@@ -1,5 +1,6 @@
 package com.local.notiguard.fcmguard
 
+import com.local.notiguard.R
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -81,7 +82,7 @@ class FcmGuardService : Service() {
         scope.launch {
             val r = FcmGuard.repair(this@FcmGuardService)
             when {
-                r.changed -> notify(tr("Đã thêm lại GMS lúc ", "GMS re-added at ") + SimpleDateFormat("HH:mm", Locale.ROOT).format(Date()))
+                r.changed -> notify(tr(R.string.text_gms_re_added_at) + SimpleDateFormat("HH:mm", Locale.ROOT).format(Date()))
                 !r.ok -> notify(r.message)
             }
         }
@@ -93,7 +94,7 @@ class FcmGuardService : Service() {
         // Android 13+ show its prompt, and granting there kills this legacy-target app.
         if (FcmGuard.prefs(this).persistentNotification && notificationsReady(this)) {
             ensureChannel(this)
-            startForeground(NOTIFICATION_ID, build(tr("Đang theo dõi danh sách không hạn chế", "Watching the no-restrict list")))
+            startForeground(NOTIFICATION_ID, build(tr(R.string.text_watching_the_no_restrict_list)))
             foreground = true
         } else if (foreground) {
             stopForeground(true)
@@ -170,7 +171,7 @@ class FcmGuardService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) != null) return
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "FCM Guard", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = tr("Thông báo thường trực im lặng giữ FCM Guard chạy nền", "Silent persistent notification that keeps FCM Guard running")
+                    description = tr(R.string.text_silent_persistent_notification_that_keeps_fcm_guard_running)
                     setShowBadge(false)
                     enableVibration(false)
                     enableLights(false)

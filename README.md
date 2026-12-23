@@ -28,7 +28,11 @@ loses its FCM connection and push notifications arrive late or not at all.
 - Every change is verified by reading the value back from the device. Without Shizuku, tweak states
   that are plain settings are still shown (read-only).
 - First-run setup screen that grants each permission from its system settings page.
-- Monochrome UI inspired by Nothing OS, in English or Vietnamese (VI | EN switch in the top bar).
+- Monochrome UI inspired by Nothing OS, in English, Vietnamese or Simplified Chinese (VI | EN | 中 switch in the top bar).
+
+App strings use Android resources in `values`, `values-vi`, and `values-zh-rCN`.
+On first launch the language follows the system locale (Vietnamese, Chinese, or English fallback);
+it can be changed in-app at any time.
 
 ## Requirements
 

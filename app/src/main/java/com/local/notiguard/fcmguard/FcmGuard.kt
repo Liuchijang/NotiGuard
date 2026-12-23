@@ -1,5 +1,6 @@
 package com.local.notiguard.fcmguard
 
+import com.local.notiguard.R
 import android.content.Context
 import android.provider.Settings
 import com.local.notiguard.fcmcore.FcmGuardPrefs
@@ -36,17 +37,17 @@ object FcmGuard {
         val target = FcmList.merged(current, prefs.lastGood)
         if (target == null) {
             prefs.remember(current)
-            return RepairResult(true, false, current, tr("GMS đã có trong danh sách", "GMS is already in the list"))
+            return RepairResult(true, false, current, tr(R.string.text_gms_is_already_in_the_list))
         }
 
         val (how, error) = write(context, target)
         val after = read(context)
         if (error != null || !FcmList.hasGms(after)) {
-            return RepairResult(false, false, after, tr("Ghi thất bại", "Write failed") + " — ${error ?: tr("đọc lại không thấy GMS", "GMS missing on read-back")}")
+            return RepairResult(false, false, after, tr(R.string.text_write_failed) + " — ${error ?: tr(R.string.text_gms_missing_on_read_back)}")
         }
         prefs.remember(after)
         FcmList.reconnect(context)
-        RepairResult(true, true, after, tr("Đã thêm lại GMS ($how) + kích kết nối FCM", "Re-added GMS ($how) + FCM reconnect sent"))
+        RepairResult(true, true, after, tr(R.string.text_re_added_gms_1_s_fcm_reconnect_sent, how))
     }
 
     /** Adds [pkg] to the list (user's choice from the app UI); every other entry is kept. */
@@ -62,30 +63,30 @@ object FcmGuard {
         val prefs = prefs(context)
         val current = read(context)
         val target = change(current, prefs.lastGood)
-            ?: return RepairResult(true, false, current, tr("Không có gì thay đổi", "Nothing to change"))
+            ?: return RepairResult(true, false, current, tr(R.string.text_nothing_to_change))
         val (how, error) = write(context, target)
         val after = read(context)
         if (error != null || FcmList.parse(after) != FcmList.parse(target)) {
-            return RepairResult(false, false, after, tr("Ghi thất bại", "Write failed") + " — ${error ?: tr("đọc lại không khớp", "read-back mismatch")}")
+            return RepairResult(false, false, after, tr(R.string.text_write_failed) + " — ${error ?: tr(R.string.text_read_back_mismatch)}")
         }
         prefs.remember(after)
-        RepairResult(true, true, after, tr("Đã ghi", "Written") + " ($how)")
+        RepairResult(true, true, after, tr(R.string.text_written) + " ($how)")
     }
 
     /** Direct write first, then `settings put` through Shizuku. Returns (how, error or null). */
     private suspend fun write(context: Context, value: String): Pair<String, String?> {
         val error = writeDirect(context, value)
-        if (error == null || ShizukuManager.state.value != ShizukuManager.State.READY) return tr("trực tiếp", "direct") to error
+        if (error == null || ShizukuManager.state.value != ShizukuManager.State.READY) return tr(R.string.text_direct) to error
         val w = ShizukuManager.exec("settings put system ${FcmList.KEY} ${FcmList.shellQuote(value)}")
-        return tr("qua Shizuku", "via Shizuku") to (if (w.ok) null else "[${w.exitCode}] ${w.output.trim()}")
+        return tr(R.string.text_via_shizuku) to (if (w.ok) null else "[${w.exitCode}] ${w.output.trim()}")
     }
 
     /** Returns null on success, otherwise why the direct write failed. */
     private fun writeDirect(context: Context, value: String): String? {
-        if (!canWrite(context)) return tr("chưa có quyền Sửa cài đặt hệ thống", "no Modify system settings permission")
+        if (!canWrite(context)) return tr(R.string.text_no_modify_system_settings_permission)
         return runCatching { Settings.System.putString(context.contentResolver, FcmList.KEY, value) }
             .fold(
-                onSuccess = { ok -> if (ok) null else tr("ROM từ chối ghi", "ROM refused the write") },
+                onSuccess = { ok -> if (ok) null else tr(R.string.text_rom_refused_the_write) },
                 onFailure = { "${it.javaClass.simpleName}: ${it.message}" },
             )
     }

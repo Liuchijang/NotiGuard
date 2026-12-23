@@ -1,5 +1,6 @@
 package com.local.notiguard.shizuku
 
+import com.local.notiguard.R
 import android.content.ComponentName
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
@@ -164,7 +165,7 @@ object ShizukuManager {
 
     suspend fun exec(command: String): ExecResult = withContext(Dispatchers.IO) {
         if (_state.value != State.READY) {
-            return@withContext ExecResult(-1, tr("Shizuku chưa sẵn sàng", "Shizuku is not ready"))
+            return@withContext ExecResult(-1, tr(R.string.text_shizuku_is_not_ready))
         }
         runCatching {
             val raw = ensureService().exec(command)

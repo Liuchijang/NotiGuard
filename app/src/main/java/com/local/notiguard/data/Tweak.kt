@@ -1,5 +1,6 @@
 package com.local.notiguard.data
 
+import com.local.notiguard.R
 import com.local.notiguard.Txt
 
 /**
@@ -27,11 +28,11 @@ fun expectMatches(output: String, expect: String): Boolean =
 
 /** How much a setup costs in battery once it is ON — shown as a tag on every setup card. */
 enum class BatteryImpact(val label: Txt) {
-    SAVES(Txt("TIẾT KIỆM PIN", "SAVES BATTERY")),
-    NONE(Txt("PIN: ~0", "BATTERY: ~0")),
-    LOW(Txt("PIN: THẤP", "BATTERY: LOW")),
-    MEDIUM(Txt("PIN: TRUNG BÌNH", "BATTERY: MEDIUM")),
-    HIGH(Txt("PIN: CAO", "BATTERY: HIGH")),
+    SAVES(Txt(R.string.text_saves_battery)),
+    NONE(Txt(R.string.text_battery_0)),
+    LOW(Txt(R.string.text_battery_low)),
+    MEDIUM(Txt(R.string.text_battery_medium)),
+    HIGH(Txt(R.string.text_battery_high)),
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.local.notiguard.fcmguard
 
+import com.local.notiguard.R
 import android.app.AppOpsManager
 import android.content.Context
 import com.local.notiguard.Txt
@@ -15,10 +16,10 @@ object AutostartStatusReader {
     private const val OP_MIUI_AUTOSTART_SWITCH = 10053
 
     enum class Status(val label: Txt) {
-        ENABLED(Txt("BẬT", "ON")),
-        PARTIAL(Txt("MỘT PHẦN", "PARTIAL")),
-        DISABLED(Txt("TẮT", "OFF")),
-        UNKNOWN(Txt("?", "?")),
+        ENABLED(Txt(R.string.text_on)),
+        PARTIAL(Txt(R.string.text_partial)),
+        DISABLED(Txt(R.string.text_off)),
+        UNKNOWN(Txt(R.string.text_unknown)),
     }
 
     fun check(context: Context, packageName: String): Status = runCatching {

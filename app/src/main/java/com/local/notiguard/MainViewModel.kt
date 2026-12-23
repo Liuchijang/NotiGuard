@@ -163,7 +163,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openShizukuApp() {
         val ctx = getApplication<Application>()
         val intent = ctx.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
-        if (intent == null) { appendHeading(tr("⚠ Chưa cài app Shizuku", "⚠ Shizuku app is not installed") + " ($SHIZUKU_PACKAGE)"); return }
+        if (intent == null) { appendHeading(tr(R.string.text_shizuku_app_is_not_installed) + " ($SHIZUKU_PACKAGE)"); return }
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     fun requestPermission() = ShizukuManager.requestPermission()
@@ -282,7 +282,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** ON = apply + verify every step; OFF = run the revert commands. Then re-read real state. */
     fun setTweak(tweak: Tweak, on: Boolean) = launchRun {
-        appendHeading((if (on) tr("▶ BẬT ", "▶ ON ") else tr("▶ TẮT ", "▶ OFF ")) + tweak.title)
+        appendHeading((if (on) tr(R.string.text_on_2) else tr(R.string.text_off_2)) + tweak.title)
         if (on) {
             var ok = 0
             tweak.steps.forEach { if (runStep(it)) ok++ }
@@ -296,7 +296,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun enableAllSystem() = launchRun {
         var ok = 0; var tot = 0
         TweakCatalog.system.filter { systemStatus[it.id] != TweakStatus.APPLIED }.forEach { tweak ->
-            appendHeading(tr("▶ BẬT ", "▶ ON ") + tweak.title)
+            appendHeading(tr(R.string.text_on_2) + tweak.title)
             tweak.steps.forEach { tot++; if (runStep(it)) ok++ }
         }
         appendSummary(ok, tot)
@@ -346,13 +346,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val r = if (add) FcmGuard.add(ctx, pkg) else FcmGuard.remove(ctx, pkg)
             fcmValue = r.value
             refreshMilletDoze()
-            val verb = if (add) tr("+ Thêm ", "+ Add ") else tr("− Bỏ ", "− Remove ")
+            val verb = if (add) tr(R.string.text_add) else tr(R.string.text_remove)
             log.add(LogLine("  ${if (r.ok) "✓" else "✗"} $verb${labelFor(pkg)} → ${FcmList.KEY}: ${r.message}", r.ok))
         }
     }
 
     fun repairFcm() = launchRun {
-        appendHeading(tr("▶ FCM Guard: kiểm tra ", "▶ FCM Guard: checking ") + FcmList.KEY)
+        appendHeading(tr(R.string.text_fcm_guard_checking) + FcmList.KEY)
         val r = FcmGuard.repair(getApplication())
         fcmValue = r.value
         fcmChecked = true
@@ -361,7 +361,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun reconnectFcm() {
         val sent = FcmList.reconnect(getApplication())
-        log.add(LogLine(if (sent) tr("  ✓ Đã gửi heartbeat FCM/MCS tới GMS", "  ✓ FCM/MCS heartbeat sent to GMS") else tr("  ✗ Không gửi được heartbeat", "  ✗ Could not send heartbeat"), sent))
+        log.add(LogLine(if (sent) tr(R.string.text_fcm_mcs_heartbeat_sent_to_gms) else tr(R.string.text_could_not_send_heartbeat), sent))
     }
 
     /** ON = start the watcher and repair right away; OFF = stop it (the list is left as is). */
@@ -374,7 +374,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             repairFcm()
         } else {
             FcmGuardService.stop(ctx)
-            appendHeading(tr("▶ FCM Guard: TẮT bảo vệ nền", "▶ FCM Guard: background guard OFF"))
+            appendHeading(tr(R.string.text_fcm_guard_background_guard_off))
         }
         refreshFcm()
     }
@@ -392,11 +392,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openFcmDiagnostics() {
-        if (!FcmList.openDiagnostics(getApplication())) appendHeading(tr("⚠ Không mở được chẩn đoán FCM của GMS", "⚠ Could not open GMS FCM diagnostics"))
+        if (!FcmList.openDiagnostics(getApplication())) appendHeading(tr(R.string.text_could_not_open_gms_fcm_diagnostics))
     }
 
     fun openWriteSettings() {
-        if (!AppSettings.openWriteSettings(getApplication())) appendHeading(tr("⚠ Không mở được trang Sửa cài đặt hệ thống", "⚠ Could not open Modify system settings"))
+        if (!AppSettings.openWriteSettings(getApplication())) appendHeading(tr(R.string.text_could_not_open_modify_system_settings))
     }
 
     /** Notifications are turned on from Settings, never the in-app system prompt (see [Permissions]). */
@@ -426,17 +426,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Opens HyperOS Autostart management; the scan result is re-checked on return ([onResume]). */
     fun openAutostartManager() {
-        if (!AppSettings.openAutostartManager(getApplication())) appendHeading(tr("⚠ Không mở được trang Tự khởi chạy", "⚠ Could not open Autostart settings"))
+        if (!AppSettings.openAutostartManager(getApplication())) appendHeading(tr(R.string.text_could_not_open_autostart_settings))
     }
 
     // ---------- Per-app health check ----------
 
     fun runAppChecks() = launchRun {
         val pkgs = sortedCheckPkgs()
-        if (pkgs.isEmpty()) { appendHeading(tr("⚠ Chưa chọn app nào để kiểm tra", "⚠ No app selected to check")); return@launchRun }
-        appendHeading(tr("▶ Kiểm tra ${pkgs.size} app", "▶ Checking ${pkgs.size} apps"))
+        if (pkgs.isEmpty()) { appendHeading(tr(R.string.text_no_app_selected_to_check)); return@launchRun }
+        appendHeading(tr(R.string.text_checking_1_s_apps, pkgs.size))
         if (ShizukuManager.state.value != ShizukuManager.State.READY) {
-            log.add(LogLine(tr("  (không có Shizuku: bỏ qua standby bucket, data nền)", "  (no Shizuku: standby bucket and background data skipped)")))
+            log.add(LogLine(tr(R.string.text_no_shizuku_standby_bucket_and_background_data_skipped)))
         }
         var good = 0
         pkgs.forEach { pkg ->
@@ -446,9 +446,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val ok = scored.count { it.state == CheckState.OK }
             val fail = scored.count { it.state == CheckState.FAIL }
             if (fail == 0) good++
-            log.add(LogLine("  ${labelFor(pkg)}: $ok/${ok + fail} " + tr("mục đã bật", "items on"), fail == 0))
+            log.add(LogLine("  ${labelFor(pkg)}: $ok/${ok + fail} " + tr(R.string.text_items_on), fail == 0))
         }
-        log.add(LogLine(tr("— KẾT QUẢ: $good/${pkgs.size} app đã bật đủ", "— RESULT: $good/${pkgs.size} apps fully on"), good == pkgs.size))
+        log.add(LogLine(tr(R.string.text_result_1_s_2_s_apps_fully_on, good, pkgs.size), good == pkgs.size))
     }
 
     fun fixApp(pkg: String) = launchRun { fixAndRecheck(listOf(pkg)) }
@@ -457,11 +457,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun fixAndRecheck(pkgs: List<String>) {
         if (ShizukuManager.state.value != ShizukuManager.State.READY) {
-            appendHeading(tr("⚠ Sửa cần Shizuku đang chạy", "⚠ Fixing needs Shizuku running")); return
+            appendHeading(tr(R.string.text_fixing_needs_shizuku_running)); return
         }
         var ok = 0; var tot = 0
         pkgs.forEach { pkg ->
-            appendHeading(tr("▶ Sửa ", "▶ Fix ") + "${labelFor(pkg)} ($pkg)")
+            appendHeading(tr(R.string.text_fix) + "${labelFor(pkg)} ($pkg)")
             val before = fixableFor(pkg)
             before.forEach { c -> ShizukuManager.exec(c.fix!!.replace("%s", pkg)) }
             val after = probeApp(pkg)
@@ -490,7 +490,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openSettings(checkId: String, pkg: String) {
         val opened = AppSettings.open(getApplication(), checkId, pkg, labelFor(pkg))
         if (opened) pendingRecheck = pkg
-        else appendHeading(tr("⚠ Không mở được trang cài đặt của ", "⚠ Could not open settings for ") + labelFor(pkg))
+        else appendHeading(tr(R.string.text_could_not_open_settings_for) + labelFor(pkg))
     }
 
     fun onResume() {
@@ -536,9 +536,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun runRemoveBloat() = launchRun {
         val pkgs = bloatSelected.toList()
-        if (pkgs.isEmpty()) { appendHeading(tr("⚠ Chưa chọn app rác nào", "⚠ No bloatware selected")); return@launchRun }
+        if (pkgs.isEmpty()) { appendHeading(tr(R.string.text_no_bloatware_selected)); return@launchRun }
         pkgs.forEach { pkg ->
-            appendHeading(tr("▶ Gỡ ", "▶ Remove ") + "${bloatLabelFor(pkg)} ($pkg)")
+            appendHeading(tr(R.string.text_remove_2) + "${bloatLabelFor(pkg)} ($pkg)")
             execScriptAndLog(TweakCatalog.removeCommand(pkg))
         }
         refreshBloatInstalled()
@@ -546,9 +546,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun runRestoreBloat() = launchRun {
         val pkgs = bloatSelected.toList()
-        if (pkgs.isEmpty()) { appendHeading(tr("⚠ Chưa chọn app nào để khôi phục", "⚠ No app selected to restore")); return@launchRun }
+        if (pkgs.isEmpty()) { appendHeading(tr(R.string.text_no_app_selected_to_restore)); return@launchRun }
         pkgs.forEach { pkg ->
-            appendHeading(tr("▶ Khôi phục ", "▶ Restore ") + "${bloatLabelFor(pkg)} ($pkg)")
+            appendHeading(tr(R.string.text_restore) + "${bloatLabelFor(pkg)} ($pkg)")
             execScriptAndLog(TweakCatalog.restoreCommand(pkg))
         }
         refreshBloatInstalled()
@@ -605,7 +605,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         log.add(
             LogLine(
                 if (ok) "  ✓ $short → $got"
-                else "  ✗ $short " + tr("(cần \"${step.expect}\", nhận \"$got\")", "(expected \"${step.expect}\", got \"$got\")"),
+                else "  ✗ $short " + tr(R.string.text_expected_1_s_got_2_s, step.expect, got),
                 ok,
             )
         )
@@ -614,13 +614,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun execScriptAndLog(script: String) {
         val r = ShizukuManager.exec(script)
-        val out = r.output.trim().ifEmpty { if (r.ok) "OK" else tr("lỗi", "error") }
+        val out = r.output.trim().ifEmpty { if (r.ok) "OK" else tr(R.string.text_error) }
         log.add(LogLine(text = if (r.ok) "  ✓ $out" else "  ✗ [${r.exitCode}] $out", ok = r.ok))
     }
 
     private fun appendHeading(text: String) = log.add(LogLine(text, null))
     private fun appendSummary(ok: Int, total: Int) =
-        log.add(LogLine(tr("— KẾT QUẢ: $ok/$total bước OK", "— RESULT: $ok/$total steps OK"), ok == total))
+        log.add(LogLine(tr(R.string.text_result_1_s_2_s_steps_ok, ok, total), ok == total))
 
     private companion object {
         const val KEY_SELECTED = "selected_pkgs"

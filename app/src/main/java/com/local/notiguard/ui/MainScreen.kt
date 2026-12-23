@@ -1,5 +1,6 @@
 package com.local.notiguard.ui
 
+import com.local.notiguard.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -115,10 +116,10 @@ private enum class Tab(val icon: ImageVector) {
 
     val label: String
         get() = when (this) {
-            GUARD -> tr("Bảo vệ", "Guard")
-            TWEAKS -> tr("Tối ưu", "Tweaks")
-            APPS -> tr("Ứng dụng", "Apps")
-            LOG -> tr("Nhật ký", "Log")
+            GUARD -> tr(R.string.text_guard)
+            TWEAKS -> tr(R.string.text_tweaks)
+            APPS -> tr(R.string.text_apps)
+            LOG -> tr(R.string.text_log)
         }
 }
 
@@ -177,10 +178,7 @@ fun MainScreen(vm: MainViewModel) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { FcmAppsBlock(vm) }
                     }
                     Text(
-                        tr(
-                            "FCM Guard dựa trên FCMGuard-HyperOS (MIT). Không cần root hay Shizuku.",
-                            "FCM Guard is based on FCMGuard-HyperOS (MIT). No root or Shizuku needed.",
-                        ),
+                        tr(R.string.text_fcm_guard_is_based_on_fcmguard_hyperos_mit_no_root_or_shizuku_nee),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -188,7 +186,7 @@ fun MainScreen(vm: MainViewModel) {
 
                 Tab.TWEAKS -> {
                     if (locked) ShizukuBanner(state, vm)
-                    SectionHeader(tr("Hệ thống", "System"))
+                    SectionHeader(tr(R.string.text_system))
                     Locked(locked) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (ready) HealthCard(vm)
@@ -209,29 +207,26 @@ fun MainScreen(vm: MainViewModel) {
                                 onClick = { vm.enableAllSystem() },
                                 enabled = enabled && vm.appliedCount < vm.systemTotal,
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text(tr("BẬT TẤT CẢ", "ENABLE ALL")) }
+                            ) { Text(tr(R.string.text_enable_all)) }
                         }
                     }
                 }
 
                 Tab.APPS -> {
                     // App check reads without Shizuku (public APIs, partial); only fixing needs it.
-                    SectionHeader(tr("Kiểm tra app", "App check"))
+                    SectionHeader(tr(R.string.text_app_check))
                     AppCheckSection(vm, canFix = enabled, noShizuku = locked, onPick = { showPicker = true })
 
-                    SectionHeader(tr("Không hạn chế nền (HyperOS)", "No background restriction (HyperOS)"))
+                    SectionHeader(tr(R.string.text_no_background_restriction_hyperos))
                     MilletSection(vm, onPick = { showMilletPicker = true })
 
-                    SectionHeader(tr("Gỡ app rác TQ", "Remove CN bloatware"))
+                    SectionHeader(tr(R.string.text_remove_cn_bloatware))
                     if (locked) ShizukuBanner(state, vm)
                     Locked(locked) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    tr(
-                                        "Gỡ cho user hiện tại (ROM chặn thì tắt/đình chỉ thay thế). KHÔI PHỤC để cài lại.",
-                                        "Removes for the current user (disables/suspends if the ROM blocks it). RESTORE reinstalls.",
-                                    ),
+                                    tr(R.string.text_removes_for_the_current_user_disables_suspends_if_the_rom_blocks),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f),
@@ -286,27 +281,24 @@ private fun MilletSection(vm: MainViewModel, onPick: () -> Unit) {
     val milletScroll = rememberScrollState()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            tr(
-                "Danh sách ẩn MILLET_NO_RESTRICT_APP: HyperOS không đóng băng / tắt app trong này khi chạy nền. Khác với \"Không hạn chế\" trong Cài đặt (= Doze whitelist, nhãn DOZE).",
-                "Hidden MILLET_NO_RESTRICT_APP list: HyperOS does not freeze or kill these apps in the background. Not the same as \"No restrictions\" in Settings (= Doze whitelist, DOZE tag).",
-            ),
+            tr(R.string.text_hidden_millet_no_restrict_app_list_hyperos_does_not_freeze_or_kil),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!vm.fcmCanWrite) {
-            WarnRow(tr("Chưa có quyền Sửa cài đặt hệ thống", "Modify system settings not granted"), tr("CẤP QUYỀN", "GRANT")) { vm.openWriteSettings() }
+            WarnRow(tr(R.string.text_modify_system_settings_not_granted), tr(R.string.text_grant)) { vm.openWriteSettings() }
         }
         // Add only: removing is the ✕ on each row.
         OutlinedButton(onClick = onPick, enabled = !vm.running, modifier = Modifier.fillMaxWidth()) {
-            Text(tr("+ THÊM APP", "+ ADD APPS"))
+            Text(tr(R.string.text_add_apps))
         }
         Text(
-            "// ${pkgs.size} app" + if (pkgs.size > 5) tr(" · cuộn trong khung để xem hết", " · scroll inside the box") else "",
+            "// " + tr(R.string.text_app_count, pkgs.size) + if (pkgs.size > 5) tr(R.string.text_scroll_inside_the_box) else "",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (pkgs.isEmpty()) {
-            Text(tr("> danh sách trống hoặc ROM không có khóa này", "> list empty or key missing on this ROM"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr(R.string.text_list_empty_or_key_missing_on_this_rom), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else OutlinedCard(Modifier.fillMaxWidth()) {
             // Fixed-height box that scrolls on its own (about 5 rows), so a long list doesn't stretch the tab.
             Column(Modifier.heightIn(max = 300.dp).verticalScroll(milletScroll)) {
@@ -324,11 +316,11 @@ private fun MilletSection(vm: MainViewModel, onPick: () -> Unit) {
                     if (pkg == FcmList.GMS) {
                         // Pinned: FCM Guard would put it straight back.
                         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Lock, tr("FCM Guard giữ mục này", "Kept by FCM Guard"), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.Lock, tr(R.string.text_kept_by_fcm_guard), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
                         IconButton(onClick = { vm.toggleMillet(pkg) }, enabled = !vm.running) {
-                            Icon(Icons.Filled.Close, tr("Bỏ ", "Remove ") + vm.labelFor(pkg), Modifier.size(18.dp))
+                            Icon(Icons.Filled.Close, tr(R.string.text_remove_3) + vm.labelFor(pkg), Modifier.size(18.dp))
                         }
                     }
                 }
@@ -344,19 +336,13 @@ private fun RemoveBloatDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(tr("GỠ", "REMOVE"), color = Bad) }
+            TextButton(onClick = onConfirm) { Text(tr(R.string.text_remove_4), color = Bad) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("HỦY", "CANCEL")) } },
-        title = { Text(tr("Gỡ $count app?", "Remove $count apps?"), style = MaterialTheme.typography.titleMedium) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.text_cancel)) } },
+        title = { Text(tr(R.string.text_remove_1_s_apps, count), style = MaterialTheme.typography.titleMedium) },
         text = {
             Text(
-                tr(
-                    "Các app đã chọn sẽ bị gỡ cho user hiện tại. Nếu lỡ gỡ nhầm app hệ thống " +
-                        "(bàn phím, trình duyệt…) máy có thể hoạt động bất thường — có thể dùng " +
-                        "nút KHÔI PHỤC để cài lại.",
-                    "The selected apps will be removed for the current user. Removing a needed system app " +
-                        "(keyboard, browser…) can break things; use RESTORE to reinstall it.",
-                ),
+                tr(R.string.text_the_selected_apps_will_be_removed_for_the_current_user_removing_a),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -426,7 +412,7 @@ private fun RunStrip(last: MainViewModel.LogLine, running: Boolean, onOpenLog: (
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Icon(Icons.Filled.ChevronRight, contentDescription = tr("Mở nhật ký", "Open log"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Filled.ChevronRight, contentDescription = tr(R.string.text_open_log), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -438,14 +424,14 @@ private fun ShizukuBanner(state: ShizukuManager.State, vm: MainViewModel) {
             Icon(Icons.Filled.Lock, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(10.dp))
             Text(
-                tr("Bật/tắt các mục dưới đây cần Shizuku. Trạng thái chỉ đọc được một phần.", "Changing items below needs Shizuku. Status is partly readable."),
+                tr(R.string.text_changing_items_below_needs_shizuku_status_is_partly_readable),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f),
             )
             if (state == ShizukuManager.State.NEEDS_PERMISSION) {
-                TextButton(onClick = { vm.requestPermission() }) { Text(tr("CẤP QUYỀN", "GRANT")) }
+                TextButton(onClick = { vm.requestPermission() }) { Text(tr(R.string.text_grant)) }
             } else {
-                TextButton(onClick = { vm.openShizukuApp() }) { Text(tr("MỞ SHIZUKU", "OPEN SHIZUKU")) }
+                TextButton(onClick = { vm.openShizukuApp() }) { Text(tr(R.string.text_open_shizuku)) }
             }
         }
     }
@@ -456,19 +442,19 @@ private fun BloatList(vm: MainViewModel, enabled: Boolean, onRemove: () -> Unit)
     when {
         vm.appsLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
             NSpinner()
-            Text(tr("  ĐANG QUÉT…", "  SCANNING…"), style = MaterialTheme.typography.labelMedium)
+            Text(tr(R.string.text_scanning), style = MaterialTheme.typography.labelMedium)
         }
         vm.bloatInstalled.isEmpty() -> Text(
-            tr("Không phát hiện app rác TQ nào còn tồn tại.", "No known CN bloatware found."),
+            tr(R.string.text_no_known_cn_bloatware_found),
             style = MaterialTheme.typography.bodyMedium,
         )
         else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { vm.selectAllBloat() }, enabled = enabled) {
-                    Text(tr("CHỌN TẤT CẢ", "SELECT ALL") + " [${vm.bloatInstalled.size}]")
+                    Text(tr(R.string.text_select_all) + " [${vm.bloatInstalled.size}]")
                 }
                 TextButton(onClick = { vm.clearBloatSelection() }, enabled = enabled) {
-                    Text(tr("BỎ CHỌN", "CLEAR"))
+                    Text(tr(R.string.text_clear))
                 }
             }
             OutlinedCard(Modifier.fillMaxWidth()) {
@@ -509,12 +495,12 @@ private fun BloatList(vm: MainViewModel, enabled: Boolean, onRemove: () -> Unit)
                     enabled = enabled && vm.bloatSelected.isNotEmpty(),
                     colors = ButtonDefaults.buttonColors(containerColor = NothingRed),
                     modifier = Modifier.weight(1f),
-                ) { Text(tr("GỠ", "REMOVE") + " [${vm.bloatSelected.size}]") }
+                ) { Text(tr(R.string.text_remove_4) + " [${vm.bloatSelected.size}]") }
                 OutlinedButton(
                     onClick = { vm.runRestoreBloat() },
                     enabled = enabled && vm.bloatSelected.isNotEmpty(),
                     modifier = Modifier.weight(1f),
-                ) { Text(tr("KHÔI PHỤC", "RESTORE")) }
+                ) { Text(tr(R.string.text_restore_2)) }
             }
         }
     }
@@ -610,12 +596,9 @@ private fun FcmGuardCard(vm: MainViewModel) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(tr("Bảo vệ kết nối FCM", "Protect FCM connection"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr(R.string.text_protect_fcm_connection), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        tr(
-                            "Giữ Google Play services trong danh sách không hạn chế nền, tự thêm lại khi HyperOS xoá.",
-                            "Keeps Google Play services in the no-restrict list and re-adds it when HyperOS drops it.",
-                        ),
+                        tr(R.string.text_keeps_google_play_services_in_the_no_restrict_list_and_re_adds_it),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -633,25 +616,25 @@ private fun FcmGuardCard(vm: MainViewModel) {
                 Spacer(Modifier.width(10.dp))
                 val (txt, color) = when {
                     !vm.fcmChecked -> "…" to MaterialTheme.colorScheme.onSurfaceVariant
-                    vm.fcmHasGms -> tr("CÓ GMS", "GMS PRESENT") to PassGreen
-                    else -> tr("THIẾU GMS", "GMS MISSING") to Bad
+                    vm.fcmHasGms -> tr(R.string.text_gms_present) to PassGreen
+                    else -> tr(R.string.text_gms_missing) to Bad
                 }
                 StatusDot(color, Modifier.height(8.dp))
                 Spacer(Modifier.width(5.dp))
                 Text(txt, style = MaterialTheme.typography.labelMedium, color = color)
             }
             if (!vm.fcmCanWrite) {
-                WarnRow(tr("Chưa có quyền Sửa cài đặt hệ thống", "Modify system settings not granted"), tr("CẤP QUYỀN", "GRANT")) { vm.openWriteSettings() }
+                WarnRow(tr(R.string.text_modify_system_settings_not_granted), tr(R.string.text_grant)) { vm.openWriteSettings() }
             }
             if (vm.fcmNotifBlocked) {
-                WarnRow(tr("Bật thông báo trong Cài đặt để chạy thường trực", "Turn on notifications in Settings for persistent mode"), tr("MỞ CÀI ĐẶT", "OPEN SETTINGS")) { vm.openNotificationSettings() }
+                WarnRow(tr(R.string.text_turn_on_notifications_in_settings_for_persistent_mode), tr(R.string.text_open_settings)) { vm.openNotificationSettings() }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(tr("Thông báo thường trực", "Persistent notification"), style = MaterialTheme.typography.bodyLarge)
+                    Text(tr(R.string.text_persistent_notification), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        tr("Im lặng, giúp HyperOS không tắt dịch vụ", "Silent; keeps HyperOS from killing the service"),
+                        tr(R.string.text_silent_keeps_hyperos_from_killing_the_service),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -661,7 +644,7 @@ private fun FcmGuardCard(vm: MainViewModel) {
                     checked = vm.fcmPersistent,
                     onCheckedChange = { vm.updateFcmPersistent(it) },
                     enabled = !busy,
-                    modifier = Modifier.semantics { contentDescription = tr("Thông báo thường trực", "Persistent notification") },
+                    modifier = Modifier.semantics { contentDescription = tr(R.string.text_persistent_notification) },
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -676,19 +659,19 @@ private fun FcmGuardCard(vm: MainViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        tr("Danh sách không hạn chế", "No-restrict list") + " [$entries]",
+                        tr(R.string.text_no_restrict_list) + " [$entries]",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
                         if (showList) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (showList) tr("Thu gọn", "Collapse") else tr("Mở rộng", "Expand"),
+                        contentDescription = if (showList) tr(R.string.text_collapse) else tr(R.string.text_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (showList) {
                     Text(
-                        vm.fcmValue?.replace(",", ", ") ?: tr("(chưa có giá trị trên ROM này)", "(not set on this ROM)"),
+                        vm.fcmValue?.replace(",", ", ") ?: tr(R.string.text_not_set_on_this_rom),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -698,19 +681,19 @@ private fun FcmGuardCard(vm: MainViewModel) {
             // One primary action; the rarely used ones live in the overflow menu.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { vm.repairFcm() }, enabled = !busy, modifier = Modifier.weight(1f)) {
-                    Text(tr("SỬA NGAY", "REPAIR NOW"))
+                    Text(tr(R.string.text_repair_now))
                 }
                 Box {
                     IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = tr("Thêm", "More"))
+                        Icon(Icons.Filled.MoreVert, contentDescription = tr(R.string.text_more))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("Kết nối lại FCM", "Reconnect FCM")) },
+                            text = { Text(tr(R.string.text_reconnect_fcm)) },
                             onClick = { menu = false; vm.reconnectFcm() },
                         )
                         DropdownMenuItem(
-                            text = { Text(tr("Chẩn đoán FCM (GMS)", "FCM diagnostics (GMS)")) },
+                            text = { Text(tr(R.string.text_fcm_diagnostics_gms)) },
                             onClick = { menu = false; vm.openFcmDiagnostics() },
                         )
                     }
@@ -736,17 +719,17 @@ private fun FcmAppsBlock(vm: MainViewModel) {
     val apps = vm.fcmApps
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            tr("App dùng FCM", "Apps using FCM") + if (apps == null) "" else " [${apps.size}]",
+            tr(R.string.text_apps_using_fcm) + if (apps == null) "" else " [${apps.size}]",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
         if (vm.fcmScanning) SpinnerSlot()
-        else TextButton(onClick = { vm.scanFcmApps() }) { Text(if (apps == null) tr("QUÉT", "SCAN") else tr("QUÉT LẠI", "RESCAN")) }
+        else TextButton(onClick = { vm.scanFcmApps() }) { Text(if (apps == null) tr(R.string.text_scan) else tr(R.string.text_rescan)) }
     }
     if (apps != null) {
         FcmAppsList(apps)
         OutlinedButton(onClick = { vm.openAutostartManager() }, modifier = Modifier.fillMaxWidth()) {
-            Text(tr("CẤU HÌNH TỰ KHỞI CHẠY TRONG HYPEROS", "CONFIGURE AUTOSTART IN HYPEROS"))
+            Text(tr(R.string.text_configure_autostart_in_hyperos))
         }
     }
 }
@@ -758,7 +741,7 @@ private fun FcmAppsList(apps: List<Pair<FcmAppScanner.AppEntry, AutostartStatusR
     val readable = apps.any { it.second != AutostartStatusReader.Status.UNKNOWN }
     if (!readable) {
         Text(
-            tr("HyperOS không cho đọc trạng thái Tự khởi chạy — hãy kiểm tra trong cài đặt.", "HyperOS hides the Autostart state. Check it in settings."),
+            tr(R.string.text_hyperos_hides_the_autostart_state_check_it_in_settings),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -771,8 +754,8 @@ private fun FcmAppsList(apps: List<Pair<FcmAppScanner.AppEntry, AutostartStatusR
         val off = apps.count { it.second == AutostartStatusReader.Status.DISABLED || it.second == AutostartStatusReader.Status.PARTIAL }
         val listScroll = rememberScrollState()
         Text(
-            "// " + (if (off > 0) tr("$off app chưa bật Tự khởi chạy", "$off apps without Autostart") else tr("tất cả đã bật Tự khởi chạy", "Autostart on for all")) +
-                if (apps.size > 6) tr(" · cuộn trong khung", " · scroll inside the box") else "",
+            "// " + (if (off > 0) tr(R.string.text_s_apps_without_autostart, off) else tr(R.string.text_autostart_on_for_all)) +
+                if (apps.size > 6) tr(R.string.text_scroll_inside_the_box_2) else "",
             style = MaterialTheme.typography.labelMedium,
             color = if (off > 0) Bad else MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -810,12 +793,12 @@ private fun ShizukuCard(state: ShizukuManager.State, vm: MainViewModel) {
     var details by rememberSaveable { mutableStateOf(false) }
     val (status, dot) = when {
         state == ShizukuManager.State.READY && d != null && d.permission && !d.execOk && !vm.shizukuTesting ->
-            tr("Đã cấp quyền · lỗi chạy lệnh", "Granted · commands fail") to Amber
+            tr(R.string.text_granted_commands_fail) to Amber
         else -> when (state) {
-        ShizukuManager.State.READY -> tr("Đang hoạt động", "Active") +
+        ShizukuManager.State.READY -> tr(R.string.text_active) +
             (d?.takeIf { it.execOk }?.let { " · ${it.mode} · ${it.execMs} ms" } ?: "") to PassGreen
-        ShizukuManager.State.NEEDS_PERMISSION -> tr("Cần cấp quyền cho NotiGuard", "NotiGuard needs permission") to Amber
-        ShizukuManager.State.UNAVAILABLE -> tr("Chưa chạy", "Not running") to Bad
+        ShizukuManager.State.NEEDS_PERMISSION -> tr(R.string.text_notiguard_needs_permission) to Amber
+        ShizukuManager.State.UNAVAILABLE -> tr(R.string.text_not_running) to Bad
         }
     }
     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -830,18 +813,15 @@ private fun ShizukuCard(state: ShizukuManager.State, vm: MainViewModel) {
                 when {
                     vm.shizukuTesting -> SpinnerSlot()
                     state == ShizukuManager.State.NEEDS_PERMISSION ->
-                        Button(onClick = { vm.requestPermission() }) { Text(tr("CẤP QUYỀN", "GRANT")) }
+                        Button(onClick = { vm.requestPermission() }) { Text(tr(R.string.text_grant)) }
                     state == ShizukuManager.State.UNAVAILABLE ->
-                        OutlinedButton(onClick = { vm.openShizukuApp() }) { Text(tr("MỞ SHIZUKU", "OPEN SHIZUKU")) }
-                    else -> TextButton(onClick = { vm.testShizuku() }) { Text(tr("KIỂM TRA", "TEST")) }
+                        OutlinedButton(onClick = { vm.openShizukuApp() }) { Text(tr(R.string.text_open_shizuku)) }
+                    else -> TextButton(onClick = { vm.testShizuku() }) { Text(tr(R.string.text_test)) }
                 }
             }
             if (state == ShizukuManager.State.UNAVAILABLE) {
                 Text(
-                    tr(
-                        "Mở app Shizuku và khởi động dịch vụ (Wireless debugging hoặc root) để dùng tab Tối ưu và Ứng dụng.",
-                        "Start the service in the Shizuku app (Wireless debugging or root) to use the Tweaks and Apps tabs.",
-                    ),
+                    tr(R.string.text_start_the_service_in_the_shizuku_app_wireless_debugging_or_root_t),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -850,12 +830,7 @@ private fun ShizukuCard(state: ShizukuManager.State, vm: MainViewModel) {
             // cannot grant permissions (Shizuku's starter fails) unless this developer option is on.
             if (state == ShizukuManager.State.READY && d != null && d.permission && !d.execOk && !vm.shizukuTesting) {
                 Text(
-                    tr(
-                        "Shizuku chạy nhưng không thực thi được lệnh. Trên HyperOS: bật Tuỳ chọn nhà phát triển → " +
-                            "\"Gỡ lỗi USB (Cài đặt bảo mật)\", rồi khởi động lại Shizuku.",
-                        "Shizuku is running but cannot run commands. On HyperOS: turn on Developer options → " +
-                            "\"USB debugging (Security settings)\", then restart Shizuku.",
-                    ),
+                    tr(R.string.text_shizuku_is_running_but_cannot_run_commands_on_hyperos_turn_on_dev),
                     style = MaterialTheme.typography.bodySmall,
                     color = Amber,
                 )
@@ -869,33 +844,33 @@ private fun ShizukuCard(state: ShizukuManager.State, vm: MainViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        tr("Chi tiết kết nối", "Connection details"),
+                        tr(R.string.text_connection_details),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
                         if (details) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (details) tr("Thu gọn", "Collapse") else tr("Mở rộng", "Expand"),
+                        contentDescription = if (details) tr(R.string.text_collapse) else tr(R.string.text_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (details) {
-                    DiagRow(tr("Dịch vụ (binder)", "Service (binder)"), if (d.binder) tr("kết nối", "connected") else tr("không phản hồi", "no response"), d.binder)
-                    DiagRow(tr("Quyền của NotiGuard", "NotiGuard permission"), if (d.permission) tr("đã cấp", "granted") else tr("chưa cấp", "not granted"), d.permission)
+                    DiagRow(tr(R.string.text_service_binder), if (d.binder) tr(R.string.text_connected) else tr(R.string.text_no_response), d.binder)
+                    DiagRow(tr(R.string.text_notiguard_permission), if (d.permission) tr(R.string.text_granted) else tr(R.string.text_not_granted), d.permission)
                     if (d.binder) {
-                        DiagRow(tr("Chạy dưới quyền", "Running as"), d.mode, d.uid != null)
-                        DiagRow(tr("Phiên bản API", "API version"), d.version?.toString() ?: "—", d.version != null)
+                        DiagRow(tr(R.string.text_running_as), d.mode, d.uid != null)
+                        DiagRow(tr(R.string.text_api_version), d.version?.toString() ?: "—", d.version != null)
                     }
                     if (d.binder && d.permission) {
                         DiagRow(
-                            tr("Lệnh thử `id`", "Test command `id`"),
-                            if (d.execOk) "OK · ${d.execMs} ms" else tr("lỗi: ", "error: ") + d.execOutput.take(40),
+                            tr(R.string.text_test_command_id),
+                            if (d.execOk) "OK · ${d.execMs} ms" else tr(R.string.text_error_2) + d.execOutput.take(40),
                             d.execOk,
                         )
                     }
                     TextButton(onClick = { vm.testShizuku() }, enabled = !vm.shizukuTesting) {
-                        Text(tr("KIỂM TRA LẠI", "TEST AGAIN"))
+                        Text(tr(R.string.text_test_again))
                     }
                 }
             }
@@ -924,10 +899,10 @@ private fun HealthCard(vm: MainViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(tr("TÌNH TRẠNG TỐI ƯU", "OPTIMIZATION STATUS"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr(R.string.text_optimization_status), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "${vm.appliedCount}/${vm.systemTotal} " + tr("nhóm hệ thống", "system tweaks"),
+                    "${vm.appliedCount}/${vm.systemTotal} " + tr(R.string.text_system_tweaks),
                     style = MaterialTheme.typography.titleLarge,
                     color = if (vm.appliedCount == vm.systemTotal && vm.systemTotal > 0) PassGreen
                     else MaterialTheme.colorScheme.onBackground,
@@ -936,7 +911,7 @@ private fun HealthCard(vm: MainViewModel) {
             if (vm.statusChecking) {
                 SpinnerSlot()
             } else {
-                TextButton(onClick = { vm.checkStatus() }) { Text(tr("KIỂM TRA", "CHECK")) }
+                TextButton(onClick = { vm.checkStatus() }) { Text(tr(R.string.text_check)) }
             }
         }
     }
@@ -945,8 +920,8 @@ private fun HealthCard(vm: MainViewModel) {
 @Composable
 private fun StatusBadge(status: TweakStatus) {
     val (txt, color) = when (status) {
-        TweakStatus.APPLIED -> tr("ĐÃ ÁP DỤNG", "APPLIED") to PassGreen
-        TweakStatus.NOT_APPLIED -> tr("CHƯA", "OFF") to MaterialTheme.colorScheme.onSurfaceVariant
+        TweakStatus.APPLIED -> tr(R.string.text_applied) to PassGreen
+        TweakStatus.NOT_APPLIED -> tr(R.string.text_off_3) to MaterialTheme.colorScheme.onSurfaceVariant
         TweakStatus.UNKNOWN -> "—" to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -974,27 +949,27 @@ private fun AppCheckSection(vm: MainViewModel, canFix: Boolean, noShizuku: Boole
     val needFix = pkgs.count { (failsOf(it) ?: 0) > 0 }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            tr("Chọn app cần nhận thông báo đúng giờ (nhắn tin, ngân hàng…).", "Pick the apps whose notifications must arrive on time (chat, banking…).") +
-                if (noShizuku) tr(" Không có Shizuku: chỉ đọc một phần, không sửa được.", " Without Shizuku: partial read, no fixing.") else "",
+            tr(R.string.text_pick_the_apps_whose_notifications_must_arrive_on_time_chat_bankin) +
+                if (noShizuku) tr(R.string.text_without_shizuku_partial_read_no_fixing) else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onPick, enabled = !vm.running, modifier = Modifier.weight(1f)) {
-                Text(if (vm.appsLoading) tr("ĐANG TẢI…", "LOADING…") else tr("CHỌN APP", "PICK APPS") + " [${pkgs.size}]")
+                Text(if (vm.appsLoading) tr(R.string.text_loading) else tr(R.string.text_pick_apps) + " [${pkgs.size}]")
             }
             Button(onClick = { vm.runAppChecks() }, enabled = !vm.running && pkgs.isNotEmpty(), modifier = Modifier.weight(1f)) {
-                Text(tr("KIỂM TRA", "CHECK"))
+                Text(tr(R.string.text_check))
             }
         }
         if (pkgs.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (checked == 0) "// " + tr("chưa kiểm tra", "not checked yet")
+                    if (checked == 0) "// " + tr(R.string.text_not_checked_yet)
                     else "// ${pkgs.size} app · " + when {
-                        needFix > 0 -> tr("$needFix cần sửa", "$needFix need fixing")
-                        checked < pkgs.size -> tr("đã kiểm tra $checked/${pkgs.size}", "checked $checked/${pkgs.size}")
-                        else -> tr("tất cả đã đủ", "all good")
+                        needFix > 0 -> tr(R.string.text_s_need_fixing, needFix)
+                        checked < pkgs.size -> tr(R.string.text_checked_1_s_2_s, checked, pkgs.size)
+                        else -> tr(R.string.text_all_good)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (needFix > 0) Bad else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1002,7 +977,7 @@ private fun AppCheckSection(vm: MainViewModel, canFix: Boolean, noShizuku: Boole
                 )
                 if (vm.fixableCount > 0) {
                     TextButton(onClick = { vm.fixAllChecked() }, enabled = canFix) {
-                        Text(tr("SỬA TẤT CẢ", "FIX ALL") + " [${vm.fixableCount}]")
+                        Text(tr(R.string.text_fix_all) + " [${vm.fixableCount}]")
                     }
                 }
             }
@@ -1044,8 +1019,8 @@ private fun AppCheckRow(
     val good = results != null && scoredFails.isEmpty()
     val dot = if (results == null) muted else if (good) PassGreen else Bad
     val summary = when {
-        results == null -> tr("chưa kiểm tra", "not checked")
-        good -> tr("đủ", "all good")
+        results == null -> tr(R.string.text_not_checked)
+        good -> tr(R.string.text_all_good_2)
         else -> scoredFails.joinToString(", ") { it.title.text }
     }
     Column(Modifier.fillMaxWidth()) {
@@ -1066,7 +1041,7 @@ private fun AppCheckRow(
                 Text("$ok/${ok + scoredFails.size}", style = MaterialTheme.typography.labelLarge, color = if (good) PassGreen else Bad)
                 Icon(
                     if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) tr("Thu gọn", "Collapse") else tr("Chi tiết", "Details"),
+                    contentDescription = if (expanded) tr(R.string.text_collapse) else tr(R.string.text_details),
                     tint = muted,
                     modifier = Modifier.padding(start = 4.dp),
                 )
@@ -1082,27 +1057,27 @@ private fun AppCheckRow(
                         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                             Text(check.title.text, style = MaterialTheme.typography.bodyMedium, color = if (important) Bad else muted)
                             val note = listOfNotNull(
-                                tr("tuỳ chọn · cho cuộc gọi", "optional · for calls").takeIf { check.optional },
+                                tr(R.string.text_optional_for_calls).takeIf { check.optional },
                                 TweakCatalog.detailText(r.detail).takeIf { r.detail.isNotEmpty() },
                             ).joinToString(" · ")
                             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = muted)
                         }
                         if (r.state == CheckState.FAIL) {
                             IconButton(onClick = { onOpenSettings(check.id) }) {
-                                Icon(Icons.Filled.Settings, contentDescription = tr("Mở cài đặt", "Open settings"), modifier = Modifier.size(18.dp), tint = muted)
+                                Icon(Icons.Filled.Settings, contentDescription = tr(R.string.text_open_settings_2), modifier = Modifier.size(18.dp), tint = muted)
                             }
                         }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        tr("+ $ok mục đã bật", "+ $ok items on"),
+                        tr(R.string.text_s_items_on, ok),
                         style = MaterialTheme.typography.bodySmall,
                         color = PassGreen,
                         modifier = Modifier.weight(1f),
                     )
                     if (fixable > 0) {
-                        OutlinedButton(onClick = onFix, enabled = canFix) { Text(tr("SỬA", "FIX") + " [$fixable]") }
+                        OutlinedButton(onClick = onFix, enabled = canFix) { Text(tr(R.string.text_fix_2) + " [$fixable]") }
                     }
                 }
             }
@@ -1129,14 +1104,14 @@ private fun AppPickerDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("XONG", "DONE")) } },
-        title = { Text(tr("CHỌN APP", "PICK APPS") + "  [${selected.size}]", style = MaterialTheme.typography.titleMedium) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.text_done)) } },
+        title = { Text(tr(R.string.text_pick_apps) + "  [${selected.size}]", style = MaterialTheme.typography.titleMedium) },
         text = {
             Column {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text(tr("Tìm app…", "Search apps…")) },
+                    label = { Text(tr(R.string.text_search_apps)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1186,16 +1161,16 @@ private fun LogView(vm: MainViewModel) {
                 if (vm.running) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         NSpinner()
-                        Text(tr("  ĐANG CHẠY…", "  RUNNING…"), style = MaterialTheme.typography.labelMedium)
+                        Text(tr(R.string.text_running), style = MaterialTheme.typography.labelMedium)
                     }
                 } else {
-                    Text("// ${vm.log.size} " + tr("dòng", "lines"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("// ${vm.log.size} " + tr(R.string.text_lines), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = { vm.clearLog() }, enabled = vm.log.isNotEmpty()) { Text(tr("XÓA", "CLEAR")) }
+                TextButton(onClick = { vm.clearLog() }, enabled = vm.log.isNotEmpty()) { Text(tr(R.string.text_clear_2)) }
             }
             if (vm.log.isEmpty()) {
                 Text(
-                    tr("> chưa có kết quả. cấp quyền shizuku rồi chạy một tối ưu.", "> no output yet. grant shizuku, then run a tweak."),
+                    tr(R.string.text_no_output_yet_grant_shizuku_then_run_a_tweak),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
