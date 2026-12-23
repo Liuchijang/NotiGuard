@@ -135,7 +135,7 @@ fun SectionHeader(text: String) {
 }
 
 /**
- * VI | EN toggle for the top bar: radio-button semantics, 48dp touch target per segment,
+ * VI | EN | 中 toggle for the top bar: radio-button semantics, 48dp touch target per segment,
  * the active language filled red.
  */
 @Composable
@@ -147,11 +147,11 @@ fun LangSwitch(current: Lang, onSelect: (Lang) -> Unit) {
                 Modifier
                     .minimumInteractiveComponentSize()
                     .selectable(selected = active, role = Role.RadioButton) { onSelect(lang) }
-                    .semantics { contentDescription = if (lang == Lang.VI) "Tiếng Việt" else "English" },
+                    .semantics { contentDescription = lang.displayName },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    lang.code.uppercase(),
+                    lang.label,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

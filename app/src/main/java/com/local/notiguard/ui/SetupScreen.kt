@@ -1,5 +1,6 @@
 package com.local.notiguard.ui
 
+import com.local.notiguard.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,54 +55,42 @@ fun SetupScreen(vm: MainViewModel) {
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SectionHeader(tr("Thiết lập ban đầu", "First-run setup"))
+            SectionHeader(tr(R.string.text_first_run_setup))
             Text(
-                tr(
-                    "Mỗi quyền được bật trong trang cài đặt của hệ thống. Quay lại đây là NotiGuard tự cập nhật trạng thái.",
-                    "Each permission is turned on in its system settings page. Come back here and NotiGuard updates the status.",
-                ),
+                tr(R.string.text_each_permission_is_turned_on_in_its_system_settings_page_come_bac),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             SetupStep(
                 number = "01",
-                title = tr("Thông báo", "Notifications"),
-                desc = tr(
-                    "Cho FCM Guard hiện thông báo thường trực (im lặng) để HyperOS không tắt nó.",
-                    "Lets FCM Guard show a silent persistent notification so HyperOS does not kill it.",
-                ),
+                title = tr(R.string.text_notifications),
+                desc = tr(R.string.text_lets_fcm_guard_show_a_silent_persistent_notification_so_hyperos_d),
                 done = vm.notifReady,
                 optional = false,
-                action = tr("MỞ CÀI ĐẶT THÔNG BÁO", "OPEN NOTIFICATION SETTINGS"),
+                action = tr(R.string.text_open_notification_settings),
                 onAction = { vm.openNotificationSettings() },
                 okColor = status.ok,
             )
             SetupStep(
                 number = "02",
-                title = tr("Sửa cài đặt hệ thống", "Modify system settings"),
-                desc = tr(
-                    "FCM Guard ghi danh sách không hạn chế nền mà không cần root hay Shizuku.",
-                    "FCM Guard writes the background no-restrict list without root or Shizuku.",
-                ),
+                title = tr(R.string.text_modify_system_settings),
+                desc = tr(R.string.text_fcm_guard_writes_the_background_no_restrict_list_without_root_or),
                 done = vm.fcmCanWrite,
                 optional = false,
-                action = tr("CẤP QUYỀN", "GRANT"),
+                action = tr(R.string.text_grant),
                 onAction = { vm.openWriteSettings() },
                 okColor = status.ok,
             )
             SetupStep(
                 number = "03",
                 title = "Shizuku",
-                desc = tr(
-                    "Cần cho các tối ưu hệ thống và kiểm tra app. Shizuku hiện hộp thoại riêng — chọn Cho phép.",
-                    "Needed for system tweaks and app checks. Shizuku shows its own dialog — choose Allow.",
-                ),
+                desc = tr(R.string.text_needed_for_system_tweaks_and_app_checks_shizuku_shows_its_own_dia),
                 done = shizuku == ShizukuManager.State.READY,
                 optional = true,
                 action = when (shizuku) {
-                    ShizukuManager.State.NEEDS_PERMISSION -> tr("CẤP QUYỀN SHIZUKU", "GRANT SHIZUKU")
-                    ShizukuManager.State.UNAVAILABLE -> tr("MỞ SHIZUKU", "OPEN SHIZUKU")
+                    ShizukuManager.State.NEEDS_PERMISSION -> tr(R.string.text_grant_shizuku)
+                    ShizukuManager.State.UNAVAILABLE -> tr(R.string.text_open_shizuku)
                     ShizukuManager.State.READY -> null
                 },
                 onAction = {
@@ -112,13 +101,10 @@ fun SetupScreen(vm: MainViewModel) {
 
             Spacer(Modifier.height(4.dp))
             Button(onClick = { vm.finishSetup() }, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("VÀO APP", "CONTINUE"))
+                Text(tr(R.string.text_continue))
             }
             Text(
-                tr(
-                    "Có thể làm sau — các thẻ trong app sẽ nhắc lại mục còn thiếu.",
-                    "You can do this later — cards in the app point out what is missing.",
-                ),
+                tr(R.string.text_you_can_do_this_later_cards_in_the_app_point_out_what_is_missing),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -139,9 +125,9 @@ private fun SetupStep(
     okColor: Color,
 ) {
     val (label, color) = when {
-        done -> tr("ĐÃ BẬT", "DONE") to okColor
-        optional -> tr("TUỲ CHỌN", "OPTIONAL") to MaterialTheme.colorScheme.onSurfaceVariant
-        else -> tr("CHƯA BẬT", "NOT SET") to LocalStatusColors.current.bad
+        done -> tr(R.string.text_done_2) to okColor
+        optional -> tr(R.string.text_optional) to MaterialTheme.colorScheme.onSurfaceVariant
+        else -> tr(R.string.text_not_set) to LocalStatusColors.current.bad
     }
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
